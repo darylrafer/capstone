@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PLMun - My Profile</title>
+
+    <link rel="icon" type="image/png" href="plmun_logo.png">
+    <link rel="shortcut icon" type="image/png" href="plmun_logo.png">
+    <link rel="apple-touch-icon" href="plmun_logo.png">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        /* --- PREVENT SCROLLING --- */
+        html, body { 
+            height: 100vh; 
+            margin: 0; 
+            overflow: hidden; 
+            font-family: 'Poppins', sans-serif; 
+        }
+        
+        body { 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            background-color: #0b1120; 
+            background-image: radial-gradient(circle at top right, #1e3a8a 0%, transparent 40%), radial-gradient(circle at bottom left, #0f766e 0%, transparent 40%); 
+            padding: 15px; 
+            animation: fadeIn 0.4s ease-out forwards; 
+        }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+        .fade-out { animation: fadeOut 0.3s ease-in forwards !important; }
+        @keyframes fadeOut { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.02); } }
+
+        /* --- MAIN CARD --- */
+        .profile-card { 
+            background: #111827; 
+            border: 1px solid #1f2937; 
+            border-radius: 20px; 
+            padding: 30px 40px; 
+            width: 100%; 
+            max-width: 500px; 
+            max-height: 95vh; 
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5); 
+            position: relative; 
+            display: flex; 
+            flex-direction: column;
+            overflow-y: auto; 
+        }
+
+        /* Hide scrollbar for the internal card */
+        .profile-card::-webkit-scrollbar { width: 0px; background: transparent; }
+        
+        /* --- PROFILE AVATAR FIX --- */
+        .profile-avatar-container { 
+            position: relative; 
+            width: 120px; 
+            height: 120px; 
+            margin: 0 auto 10px auto; 
+            border-radius: 50%;
+        }
+        
+        .profile-avatar { 
+            width: 120px; 
+            height: 120px; 
+            border-radius: 50%; 
+            background: #1e3a8a; 
+            color: white; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 40px; 
+            font-weight: 700; 
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); 
+            border: 3px solid #3b82f6; 
+            object-fit: cover; 
+            aspect-ratio: 1 / 1;
+        }
+        
+        .upload-btn { 
+            position: absolute; 
+            bottom: 0; 
+            right: 0; 
+            background: #fbbf24; 
+            color: #111827; 
+            width: 35px; 
+            height: 35px; 
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            cursor: pointer; 
+            border: 2px solid #111827; 
+            transition: 0.3s; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3); 
+            z-index: 10;
+        }
+        .upload-btn:hover { transform: scale(1.1); background: #f59e0b; }
+        #imageUpload { display: none; }
+
+        /* Remove Photo Button */
+        .remove-photo-wrapper { text-align: center; margin-bottom: 15px; }
+        .remove-photo-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: transparent; color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .remove-photo-btn:hover { background: rgba(239, 68, 68, 0.1); border-color: #ef4444; color: #fca5a5; }
+        .remove-photo-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        h3 { color: #ffffff; font-weight: 700; text-align: center; margin-bottom: 5px; }
+        .subtitle { color: #9ca3af; font-size: 14px; text-align: center; margin-bottom: 20px; }
+        .info-row { margin-bottom: 15px; }
+        .info-label { color: #6b7280; font-size: 12px; text-transform: uppercase; font-weight: 600; margin-bottom: 5px; }
+        .info-value { color: #ffffff; font-size: 15px; font-weight: 500; background: #1f2937; padding: 12px 15px; border-radius: 10px; border: 1px solid #374151; }
+        
+        .btn-custom { 
+            background: #1e3a8a; 
+            color: white; 
+            border: none; 
+            padding: 14px; 
+            border-radius: 10px; 
+            font-weight: 600; 
+            width: 100%; 
+            font-size: 16px; 
+            transition: 0.3s; 
+            margin-top: 10px; 
+        }
+        .btn-custom:hover:not(:disabled) { 
+            background: #1e40af; 
+            box-shadow: 0 5px 15px rgba(30, 58, 138, 0.4); 
+        }
+        .btn-custom:disabled {
+            background: #374151;
+            color: #9ca3af;
+            cursor: not-allowed;
+            box-shadow: none;
+            opacity: 0.8;
+        }
+
+        /* --- FLOATING LABEL INPUTS --- */
+        .floating-field { position: relative; } 
+        .floating-field .form-control {
+            background: #1f2937; border: 1px solid #374151; color: #ffffff;
+            border-radius: 10px; padding: 20px 45px 8px 15px; 
+            height: auto; font-weight: 400; transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .floating-field .form-control:focus {
+            background: #1f2937; border-color: #3b82f6; color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        .floating-field .form-control::placeholder { color: transparent; }
+        .floating-field .floating-label {
+            position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+            color: #6b7280; font-size: 13px; font-weight: 400; pointer-events: none;
+            transition: all 0.2s ease; background: transparent; padding: 0 4px; margin: 0; line-height: 1;
+        }
+        .floating-field .form-control:focus + .floating-label,
+        .floating-field .form-control:not(:placeholder-shown) + .floating-label,
+        .floating-field .form-control.has-value + .floating-label {
+            top: 10px; transform: translateY(0); font-size: 10px; font-weight: 500; color: #3b82f6;
+        }
+        
+        .password-wrapper { position: relative; }
+        .toggle-password { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #9ca3af; font-size: 18px; transition: 0.2s; z-index: 2; }
+        .toggle-password:hover { color: #ffffff; }
+
+        /* --- SMOOTH ANIMATION FOR PASSWORD REQUIREMENTS --- */
+        .password-indicators-wrapper {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-in-out, opacity 0.4s ease-in-out, margin-top 0.4s ease-in-out;
+            margin-top: 0;
+        }
+        .password-indicators-wrapper.show {
+            max-height: 200px;
+            opacity: 1;
+            margin-top: 8px;
+        }
+
+        /* --- PASSWORD STRENGTH METER --- */
+        .strength-meter { margin-bottom: 5px; }
+        .strength-bar { height: 6px; border-radius: 3px; background: #374151; overflow: hidden; }
+        .strength-bar-fill { height: 100%; width: 0%; border-radius: 3px; transition: width 0.3s ease, background-color 0.3s ease; }
+        .strength-text { font-size: 12px; font-weight: 600; margin-top: 4px; padding-left: 2px; color: #9ca3af; }
+
+        .password-requirements {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 12px;
+        }
+        .password-requirements li {
+            font-size: 12px;
+            color: #9ca3af;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s ease;
+        }
+        .password-requirements li i {
+            font-size: 14px;
+            color: #6b7280;
+            transition: color 0.2s ease;
+        }
+        .password-requirements li.met {
+            color: #10b981;
+        }
+        .password-requirements li.met i {
+            color: #10b981;
+        }
+
+        .match-feedback {
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 6px;
+            padding-left: 4px;
+            display: none;
+        }
+        .match-feedback.match { color: #10b981; display: block; }
+        .match-feedback.mismatch { color: #ef4444; display: block; }
+
+        /* Menu Button */
+        .menu-btn { position: absolute; top: 15px; left: 15px; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: #1f2937; color: #fbbf24; border-radius: 12px; border: 2px solid #374151; font-size: 22px; cursor: pointer; z-index: 10; transition: 0.3s; }
+        .menu-btn:hover { background: #fbbf24; color: #111827; border-color: #fbbf24; }
+
+        /* Sidebar */
+        .sidebar { width: 260px; background: #111827; min-height: 100vh; position: fixed; top: 0; left: 0; padding: 20px 0; display: flex; flex-direction: column; z-index: 1000; transition: transform 0.3s ease; transform: translateX(-100%); box-shadow: 5px 0 25px rgba(0,0,0,0.5); }
+        .sidebar.open { transform: translateX(0); }
+        .sidebar .brand { padding: 0 20px 20px 20px; border-bottom: 1px solid #1f2937; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;}
+        .sidebar .brand h4 { color: white; font-size: 1.1rem; margin: 0; font-weight: 700; line-height: 1.2;}
+        .sidebar .brand span { color: #fbbf24; font-size: 0.8rem; font-weight: 500;}
+        .sidebar a { color: #9ca3af; text-decoration: none; padding: 12px 20px; display: flex; align-items: center; gap: 12px; font-weight: 500; transition: 0.2s; font-size: 14px;}
+        .sidebar a:hover, .sidebar a.active { background: #1f2937; color: white; border-left: 3px solid #fbbf24; }
+        .sidebar a i { font-size: 18px; }
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; }
+        .overlay.active { display: block; }
+
+        /* TOAST NOTIFICATION */
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .custom-toast { background: #111827; color: #fff; padding: 15px 20px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 12px; min-width: 300px; transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55); border-left: 5px solid #10b981; }
+        .custom-toast.show { transform: translateX(0); }
+        .custom-toast.error { border-left-color: #ef4444; }
+        .toast-icon { font-size: 24px; color: #10b981; }
+        .custom-toast.error .toast-icon { color: #ef4444; }
+        .toast-content { flex-grow: 1; }
+        .toast-title { font-weight: 700; font-size: 14px; margin: 0; }
+        .toast-message { font-size: 12px; color: #9ca3af; margin: 0; }
+        .toast-close { background: transparent; border: none; color: #6b7280; cursor: pointer; font-size: 16px; padding: 0; }
+        @media (max-width: 480px) { .toast-container { left: 15px; right: 15px; top: 15px; } .custom-toast { min-width: auto; width: 100%; } }
+    </style>
+</head>
+<body>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+    <div class="brand">
+        <img src="plmun_logo.png" alt="Logo" style="width: 40px; height: 40px; border-radius: 50%;" onerror="this.src='https://ui-avatars.com/api/?name=PLM&background=1e3a8a&color=fff'">
+        <div><h4>PLMUN</h4><span id="portalLabel">Portal</span></div>
+    </div>
+    <a href="#" id="dashboardLink" onclick="smoothNavigate(event, this.href)"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+    <a href="./scanner.html" id="scannerLink" onclick="smoothNavigate(event, './scanner.html')"><i class="bi bi-camera-fill"></i> Gate Scanner</a>
+    <a href="./profile.html" class="active"><i class="bi bi-person-fill"></i> My Profile</a>
+    <div style="margin-top: auto; border-top: 1px solid #1f2937; padding-top: 20px;">
+        <a href="#" onclick="logout(event)" style="color: #ef4444;"><i class="bi bi-box-arrow-right"></i> Logout</a>
+    </div>
+</div>
+
+<!-- PROFILE CARD -->
+<div class="profile-card">
+    <button class="menu-btn" onclick="toggleSidebar()" title="Menu">
+        <i class="bi bi-list"></i>
+    </button>
+
+    <div class="profile-avatar-container">
+        <img id="profileImage" src="" alt="Profile" class="profile-avatar" style="display: none;">
+        <div id="avatarInitial" class="profile-avatar">U</div>
+        <label for="imageUpload" class="upload-btn" title="Upload Profile Picture"><i class="bi bi-camera-fill"></i></label>
+        <input type="file" id="imageUpload" accept="image/*" onchange="uploadImage(event)">
+    </div>
+
+    <div class="remove-photo-wrapper">
+        <button type="button" id="removePhotoBtn" class="remove-photo-btn" onclick="removeProfileImage()" style="display: none;">
+            <i class="bi bi-trash3"></i> Remove Photo
+        </button>
+    </div>
+
+    <h3 id="profileName">Loading...</h3>
+    <p class="subtitle" id="profileRole">-</p>
+    <div class="info-row"><div class="info-label">Email Address</div><div class="info-value" id="profileEmail">-</div></div>
+    <div class="info-row"><div class="info-label">User ID</div><div class="info-value" id="profileID">-</div></div>
+    
+    <hr style="border-color: #374151; margin: 30px 0;">
+    <h5 style="color: white; font-weight: 600; margin-bottom: 15px;">Change Password</h5>
+
+    <!-- Current Password -->
+    <div class="mb-3">
+        <div class="floating-field">
+            <div class="password-wrapper">
+                <input type="password" id="currentPassword" class="form-control" placeholder=" " oninput="checkCurrentPasswordMatch(); updateUpdateBtnState();">
+                <label for="currentPassword" class="floating-label">Current Password</label>
+                <i class="bi bi-eye-slash toggle-password" onclick="togglePassword('currentPassword', this)"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Password -->
+    <div class="mb-3">
+        <div class="floating-field">
+            <div class="password-wrapper">
+                <!-- Added onfocus and onblur to trigger the smooth animation -->
+                <input type="password" id="newPassword" class="form-control" placeholder=" " 
+                       onfocus="togglePasswordIndicators(true)"
+                       onblur="togglePasswordIndicators(false)"
+                       oninput="checkPasswordStrength(); checkPasswordMatch(); checkRequirements(); checkCurrentPasswordMatch(); updateUpdateBtnState();">
+                <label for="newPassword" class="floating-label">New Password</label>
+                <i class="bi bi-eye-slash toggle-password" onclick="togglePassword('newPassword', this)"></i>
+            </div>
+        </div>
+        <div class="match-feedback" id="currentPasswordMatchFeedback"></div>
+        
+        <!-- Wrapped the indicators so they can be hidden/shown smoothly -->
+        <div class="password-indicators-wrapper" id="passwordIndicators">
+            <div class="strength-meter">
+                <div class="strength-bar"><div class="strength-bar-fill" id="strengthBarFill"></div></div>
+                <div class="strength-text" id="strengthText"></div>
+            </div>
+            <ul class="password-requirements" id="passwordRequirements">
+                <li id="req-length"><i class="bi bi-circle"></i> At least 12 characters</li>
+                <li id="req-upper"><i class="bi bi-circle"></i> Uppercase letter</li>
+                <li id="req-lower"><i class="bi bi-circle"></i> Lowercase letter</li>
+                <li id="req-number"><i class="bi bi-circle"></i> Number</li>
+                <li id="req-special"><i class="bi bi-circle"></i> Special character (@, !, etc.)</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Confirm New Password -->
+    <div class="mb-3">
+        <div class="floating-field">
+            <div class="password-wrapper">
+                <input type="password" id="confirmPassword" class="form-control" placeholder=" " 
+                       oninput="checkPasswordMatch(); updateUpdateBtnState();">
+                <label for="confirmPassword" class="floating-label">Confirm New Password</label>
+                <i class="bi bi-eye-slash toggle-password" onclick="togglePassword('confirmPassword', this)"></i>
+            </div>
+        </div>
+        <div class="match-feedback" id="passwordMatchFeedback"></div>
+    </div>
+
+    <!-- Update Button (Starts disabled) -->
+    <button class="btn-custom" id="updateBtn" onclick="updatePassword()" disabled>Update Password</button>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAuth, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { getFirestore, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAvEt5YujwsC5iZGiBUNrCvcsy0IUIztUk",
+        authDomain: "plmun-system-v2.firebaseapp.com",
+        projectId: "plmun-system-v2",
+        storageBucket: "plmun-system-v2.firebasestorage.app",
+        messagingSenderId: "348432254532",
+        appId: "1:348432254532:web:5b1b138997f77a59ccb1e1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // TOAST FUNCTION
+    function showToast(title, message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `custom-toast ${type === 'error' ? 'error' : ''}`;
+        const icon = type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill';
+        toast.innerHTML = `
+            <i class="bi ${icon} toast-icon"></i>
+            <div class="toast-content">
+                <p class="toast-title">${title}</p>
+                <p class="toast-message">${message}</p>
+            </div>
+            <button class="toast-close" onclick="this.parentElement.remove()"><i class="bi bi-x-lg"></i></button>
+        `;
+        container.appendChild(toast);
+        setTimeout(() => toast.classList.add('show'), 100);
+        setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 5000);
+    }
+
+    // SMOOTH PAGE NAVIGATION
+    function smoothNavigate(event, url) {
+        if (event) event.preventDefault();
+        document.body.classList.add('fade-out');
+        setTimeout(() => {
+            window.location.href = url;
+        }, 300);
+    }
+
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (!currentUser) { window.location.href = 'login.html'; }
+
+    // ---------- ROLE-AWARE SIDEBAR ----------
+    const isAdmin = (currentUser.role === 'Admin' || currentUser.role === 'Staff');
+    const dashboardLink = document.getElementById('dashboardLink');
+    const scannerLink = document.getElementById('scannerLink');
+    const portalLabel = document.getElementById('portalLabel');
+
+    if (isAdmin) {
+        dashboardLink.href = './admin_dashboard.html';
+        portalLabel.innerText = 'Admin Portal';
+        scannerLink.style.display = 'flex';
+    } else if (currentUser.role === 'Student' || currentUser.role === 'Faculty') {
+        dashboardLink.href = './student_dashboard.html';
+        portalLabel.innerText = 'Student Portal';
+        scannerLink.style.display = 'none';
+    } else if (currentUser.role === 'Visitor') {
+        dashboardLink.href = './visitor_dashboard.html';
+        portalLabel.innerText = 'Visitor Portal';
+        scannerLink.style.display = 'none';
+    } else if (currentUser.role === 'Guard') {
+        dashboardLink.href = './guard_dashboard.html';
+        portalLabel.innerText = 'Guard Portal';
+        scannerLink.style.display = 'none';
+    }
+
+    // ---------- PROFILE DATA ----------
+    document.getElementById('profileName').innerText = currentUser.fullName;
+    document.getElementById('profileRole').innerText = currentUser.role;
+    document.getElementById('profileEmail').innerText = currentUser.email;
+    document.getElementById('profileID').innerText = currentUser.userId;
+
+    function renderAvatar() {
+        const img = document.getElementById('profileImage');
+        const initial = document.getElementById('avatarInitial');
+        const removeBtn = document.getElementById('removePhotoBtn');
+
+        if (currentUser.profileImage) {
+            img.src = currentUser.profileImage;
+            img.style.display = 'block';
+            initial.style.display = 'none';
+            removeBtn.style.display = 'inline-flex';
+        } else {
+            img.src = '';
+            img.style.display = 'none';
+            initial.style.display = 'flex';
+            initial.innerText = currentUser.fullName.charAt(0).toUpperCase();
+            removeBtn.style.display = 'none';
+        }
+    }
+    renderAvatar();
+
+    // ---------- SIDEBAR / LOGOUT ----------
+    window.toggleSidebar = function() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('overlay').classList.toggle('active');
+    }
+
+    window.logout = function(e) {
+        if (e) e.preventDefault();
+        localStorage.removeItem('currentUser');
+        smoothNavigate(null, 'login.html');
+    }
+
+    window.togglePassword = function(inputId, icon) {
+        const input = document.getElementById(inputId);
+        if (input.type === "password") { input.type = "text"; icon.classList.remove("bi-eye-slash"); icon.classList.add("bi-eye"); }
+        else { input.type = "password"; icon.classList.remove("bi-eye"); icon.classList.add("bi-eye-slash"); }
+    }
+
+    // ---------- SMOOTH ANIMATION FOR PASSWORD INDICATORS ----------
+    window.togglePasswordIndicators = function(show) {
+        const wrapper = document.getElementById('passwordIndicators');
+        const newPwdValue = document.getElementById('newPassword').value.trim();
+        
+        if (show) {
+            wrapper.classList.add('show');
+        } else {
+            // Only hide on blur if the user hasn't typed anything yet
+            if (newPwdValue === '') {
+                wrapper.classList.remove('show');
+            }
+        }
+    }
+
+    // ---------- IMAGE UPLOAD (FileReader → Base64) ----------
+    window.uploadImage = async function(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) return showToast('Error', 'Please select an image file.', 'error');
+        if (file.size > 1.5 * 1024 * 1024) return showToast('Error', 'Image is too large. Max 1.5 MB.', 'error');
+
+        const uploadBtn = document.querySelector('.upload-btn');
+        const originalIcon = uploadBtn.innerHTML;
+        uploadBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
+
+        const reader = new FileReader();
+        reader.onload = async function(e) {
+            const imageUrl = e.target.result; // data:image/...;base64,...
+
+            // Update local state + localStorage
+            currentUser.profileImage = imageUrl;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            renderAvatar();
+
+            // Save to Firestore
+            try {
+                await updateDoc(doc(db, "users", currentUser.userId), { profileImage: imageUrl });
+                showToast('Success', 'Profile picture updated!', 'success');
+            } catch (err) {
+                console.error("Firestore update failed:", err);
+                showToast('Warning', 'Saved locally, but failed to sync to cloud.', 'error');
+            }
+
+            uploadBtn.innerHTML = originalIcon;
+        };
+        reader.onerror = function() {
+            showToast('Error', 'Failed to read the image file.', 'error');
+            uploadBtn.innerHTML = originalIcon;
+        };
+        reader.readAsDataURL(file);
+        event.target.value = '';
+    }
+
+    // ---------- REMOVE PROFILE IMAGE ----------
+    window.removeProfileImage = async function() {
+        if (!currentUser.profileImage) return;
+        if (!confirm('Are you sure you want to remove your profile picture?')) return;
+
+        const btn = document.getElementById('removePhotoBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Removing...';
+
+        // Clear local
+        currentUser.profileImage = '';
+        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        renderAvatar();
+        document.getElementById('imageUpload').value = '';
+
+        // Clear in Firestore
+        try {
+            await updateDoc(doc(db, "users", currentUser.userId), { profileImage: '' });
+            showToast('Success', 'Profile picture removed.', 'success');
+        } catch (err) {
+            console.error("Firestore clear failed:", err);
+            showToast('Warning', 'Removed locally, but failed to sync to cloud.', 'error');
+        }
+
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-trash3"></i> Remove Photo';
+    }
+
+    // ---------- PASSWORD STRENGTH LOGIC ----------
+    const SPECIAL_REGEX = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]/;
+
+    function hasMinLength(pwd) { return pwd.length >= 12; }
+    function hasUpperCase(pwd) { return /[A-Z]/.test(pwd); }
+    function hasLowerCase(pwd) { return /[a-z]/.test(pwd); }
+    function hasNumber(pwd)    { return /[0-9]/.test(pwd); }
+    function hasSpecial(pwd)   { return SPECIAL_REGEX.test(pwd); }
+
+    function countRequirementsMet(pwd) {
+        let count = 0;
+        if (hasMinLength(pwd)) count++;
+        if (hasUpperCase(pwd)) count++;
+        if (hasLowerCase(pwd)) count++;
+        if (hasNumber(pwd))    count++;
+        if (hasSpecial(pwd))   count++;
+        return count;
+    }
+
+    // STRONG ONLY ALLOWS PASSWORD CHANGE
+    function isPasswordAcceptable(pwd) {
+        return countRequirementsMet(pwd) === 5;
+    }
+
+    // WEAK, FAIR, GOOD, STRONG
+    function getPasswordStrength(pwd) {
+        if (!pwd) return { label: '', level: 0, color: '#374151', acceptable: false };
+        
+        const count = countRequirementsMet(pwd);
+        
+        if (count <= 2) return { label: 'Weak', level: 25, color: '#dc3545', acceptable: false };
+        if (count === 3) return { label: 'Fair', level: 50, color: '#fd7e14', acceptable: false };
+        if (count === 4) return { label: 'Good', level: 75, color: '#ffc107', acceptable: false };
+        return { label: 'Strong', level: 100, color: '#198754', acceptable: true };
+    }
+
+    window.checkRequirements = function() {
+        const pwd = document.getElementById('newPassword').value;
+        const reqs = [
+            { id: 'req-length',  met: hasMinLength(pwd)  },
+            { id: 'req-upper',   met: hasUpperCase(pwd)  },
+            { id: 'req-lower',   met: hasLowerCase(pwd)  },
+            { id: 'req-number',  met: hasNumber(pwd)     },
+            { id: 'req-special', met: hasSpecial(pwd)    }
+        ];
+        reqs.forEach(function(r) {
+            const el = document.getElementById(r.id);
+            if (!el) return;
+            const icon = el.querySelector('i');
+            if (r.met) { el.classList.add('met'); if (icon) icon.className = 'bi bi-check-circle-fill'; }
+            else { el.classList.remove('met'); if (icon) icon.className = 'bi bi-circle'; }
+        });
+    }
+
+    window.checkPasswordStrength = function() {
+        const pwd = document.getElementById('newPassword').value;
+        const fill = document.getElementById('strengthBarFill');
+        const text = document.getElementById('strengthText');
+        const result = getPasswordStrength(pwd);
+        text.className = 'strength-text';
+        if (!pwd) { fill.style.width = '0%'; text.textContent = ''; return; }
+        fill.style.width = result.level + '%';
+        fill.style.backgroundColor = result.color;
+        text.textContent = result.label;
+        text.style.color = result.color;
+    }
+
+    // Check if new password matches confirm password
+    window.checkPasswordMatch = function() {
+        const pwd = document.getElementById('newPassword').value;
+        const confirmPwd = document.getElementById('confirmPassword').value;
+        const feedback = document.getElementById('passwordMatchFeedback');
+        
+        feedback.classList.remove('match', 'mismatch');
+        feedback.style.display = 'none';
+        feedback.textContent = '';
+
+        if (confirmPwd.length === 0) {
+            return;
+        }
+
+        if (pwd === confirmPwd) {
+            feedback.textContent = 'Passwords match';
+            feedback.classList.add('match');
+            feedback.style.display = 'block';
+        } else {
+            feedback.textContent = 'Passwords do not match';
+            feedback.classList.add('mismatch');
+            feedback.style.display = 'block';
+        }
+    }
+
+    // NEW: Check if new password matches CURRENT password
+    window.checkCurrentPasswordMatch = function() {
+        const currentPwd = document.getElementById('currentPassword').value;
+        const newPwd = document.getElementById('newPassword').value;
+        const feedback = document.getElementById('currentPasswordMatchFeedback');
+
+        feedback.classList.remove('mismatch');
+        feedback.style.display = 'none';
+        feedback.textContent = '';
+
+        // If new password has text and matches current password
+        if (newPwd.length > 0 && currentPwd === newPwd) {
+            feedback.textContent = 'New password matches current password';
+            feedback.classList.add('mismatch');
+            feedback.style.display = 'block';
+        }
+    }
+
+    // ---------- UPDATE BUTTON STATE ----------
+    window.updateUpdateBtnState = function() {
+        const currentPass = document.getElementById('currentPassword').value.trim();
+        const newPass = document.getElementById('newPassword').value.trim();
+        const confirmPass = document.getElementById('confirmPassword').value.trim();
+        const btn = document.getElementById('updateBtn');
+
+        if (btn.innerText.trim() !== 'Updating...') {
+            // Button only enables if:
+            // 1. All fields have text
+            // 2. New password is Strong (all 5 reqs)
+            // 3. New password matches confirm
+            // 4. New password is DIFFERENT from current
+            const canProceed = currentPass && newPass && confirmPass && 
+                                isPasswordAcceptable(newPass) && 
+                                (newPass === confirmPass) &&
+                                (newPass !== currentPass);
+            btn.disabled = !canProceed;
+        }
+    }
+
+    // ---------- UPDATE PASSWORD ----------
+    window.updatePassword = async function() {
+        const currentPass = document.getElementById('currentPassword').value.trim();
+        const newPass = document.getElementById('newPassword').value.trim();
+        const confirmPass = document.getElementById('confirmPassword').value.trim();
+        const btn = document.getElementById('updateBtn');
+
+        if (!currentPass || !newPass || !confirmPass) {
+            return showToast('Error', 'Please fill in all password fields.', 'error');
+        }
+        
+        if (newPass === currentPass) {
+            return showToast('Error', 'New password cannot be the same as the current password.', 'error');
+        }
+
+        if (!isPasswordAcceptable(newPass)) {
+            return showToast('Error', 'New password must be Strong. It must meet all 5 requirements.', 'error');
+        }
+        
+        if (newPass !== confirmPass) {
+            return showToast('Error', 'New passwords do not match.', 'error');
+        }
+
+        btn.innerText = 'Updating...'; btn.disabled = true;
+
+        try {
+            const user = auth.currentUser;
+            const credential = EmailAuthProvider.credential(user.email, currentPass);
+            
+            await reauthenticateWithCredential(user, credential);
+            await updatePassword(user, newPass);
+
+            showToast('Success', 'Password updated successfully!', 'success');
+            
+            // Clear fields
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+            
+            // Reset UI
+            document.getElementById('strengthBarFill').style.width = '0%';
+            document.getElementById('strengthText').textContent = '';
+            document.getElementById('passwordMatchFeedback').style.display = 'none';
+            document.getElementById('currentPasswordMatchFeedback').style.display = 'none';
+            
+            // Smoothly hide the indicators since the fields are cleared
+            document.getElementById('passwordIndicators').classList.remove('show');
+            
+            ['req-length', 'req-upper', 'req-lower', 'req-number', 'req-special'].forEach(id => {
+                const el = document.getElementById(id);
+                if(el) {
+                    el.classList.remove('met');
+                    const icon = el.querySelector('i');
+                    if(icon) icon.className = 'bi bi-circle';
+                }
+            });
+
+            updateUpdateBtnState();
+
+        } catch (error) {
+            console.error(error);
+            if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+                showToast('Error', 'Current password is incorrect.', 'error');
+            } else if (error.code === 'auth/requires-recent-login') {
+                showToast('Error', 'Please log out and log in again before changing password.', 'error');
+            } else {
+                showToast('Error', error.message, 'error');
+            }
+        } finally {
+            btn.innerText = 'Update Password';
+            updateUpdateBtnState();
+        }
+    }
+</script>
+</body>
+</html>
